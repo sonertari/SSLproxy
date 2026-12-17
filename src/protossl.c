@@ -1817,15 +1817,15 @@ protossl_setup_dst_ssl(pxy_conn_ctx_t *ctx)
 		return -1;
 	}
 
+	if (ctx->sslctx->reconnected) {
+		return -1;
+	}
+
 	if (!ctx->enomem && (ctx->pass || ctx->conn_opts->passthrough)) {
 		log_err_level_printf(LOG_WARNING, "Falling back to passthrough\n");
 		protopassthrough_engage(ctx);
 		// report protocol change by returning 1
 		return 1;
-	}
-
-	if (ctx->sslctx->reconnected) {
-		return -1;
 	}
 
 	pxy_conn_term(ctx, 1);
@@ -1845,15 +1845,15 @@ protossl_setup_srvdst_ssl(pxy_conn_ctx_t *ctx)
 		return -1;
 	}
 
+	if (ctx->sslctx->reconnected) {
+		return -1;
+	}
+
 	if (!ctx->enomem && (ctx->pass || ctx->conn_opts->passthrough)) {
 		log_err_level_printf(LOG_WARNING, "Falling back to passthrough\n");
 		protopassthrough_engage(ctx);
 		// report protocol change by returning 1
 		return 1;
-	}
-
-	if (ctx->sslctx->reconnected) {
-		return -1;
 	}
 
 	pxy_conn_term(ctx, 1);
@@ -1976,6 +1976,7 @@ protossl_setup_src_ssl(pxy_conn_ctx_t *ctx)
 		return 1;
 	}
 
+	// TODO: If we have reconnected, can we not proceed with setting up src SSL?
 	if (ctx->sslctx->reconnected) {
 		return -1;
 	}
